@@ -164,9 +164,9 @@ export const projects: Project[] = [
       'Sistema web de gestão de contratos que desenvolvo para o Grupo Rio Mais. Quando alguém anexa o PDF de um contrato, o sistema lê o documento com a API da OpenAI e preenche o cadastro, e um assistente responde perguntas sobre os contratos. Ele também registra renovações e reajustes, calcula o valor total e avisa por e-mail sobre vencimentos e aniversários. Tem controle de acesso por perfis e mais de 300 testes automatizados rodando em integração contínua.',
     role: 'Desenvolvimento do front-end e do back-end, a convite da empresa.',
     technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Laravel', 'PostgreSQL', 'Docker', 'GitHub Actions', 'API da OpenAI'],
-    screenshot: '/images/projects/contract-guardian-dashboard-wide.jpg',
-    screenshotAlt: 'Dashboard do Contract Guardian com 14 contratos fictícios: indicadores da carteira, gráfico de custos mensais, saúde dos contratos e lista dos mais recentes.',
-    screenshotCaption: 'Dashboard · dados fictícios',
+    screenshot: '/images/projects/mais-contratos-visao-geral.jpg',
+    screenshotAlt: 'Visão geral do Mais Contratos com 14 contratos fictícios: indicadores da carteira, linha do tempo dos próximos 90 dias, contratos que vencem em até 30 dias e custo mensal do ano.',
+    screenshotCaption: 'Visão geral · dados fictícios',
     privacy: 'Código privado · sistema interno da empresa',
   },
   {
