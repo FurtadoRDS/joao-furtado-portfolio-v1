@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { profile, projects } from '../content/profile';
-import { Arrow, Lock, Star } from './Icons';
+import { projects } from '../content/profile';
+import { Arrow, Lock } from './Icons';
 
 export function Projects() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -56,7 +56,7 @@ export function Projects() {
           <h2 id="projects-title" className="section-title">Código em <em>movimento.</em></h2>
         </div>
 
-        {projects.length > 0 ? (
+        {projects.length > 0 && (
           <div
             ref={carouselRef}
             className="project-carousel"
@@ -121,22 +121,6 @@ export function Projects() {
             })}
             </div>
           </div>
-        ) : (
-          <article className="current-project" data-reveal aria-label={`${profile.currentProject.name}: ${profile.currentProject.status}`}>
-            <div className="project-art" aria-hidden="true">
-              <div className="project-art-lines" />
-              <span className="project-monogram">CG</span>
-              <Star className="project-star" />
-            </div>
-            <div className="relative z-10 flex flex-col justify-between gap-14 p-7 sm:p-10 md:p-14">
-              <p className="eyebrow"><span className="status-dot" /> {profile.currentProject.status}</p>
-              <div>
-                <h3 className="project-name">Contract<br />Guardian<span>.</span></h3>
-                <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">Um projeto que estou desenvolvendo. Em breve, compartilho os detalhes por aqui.</p>
-              </div>
-              <span className="mono text-xs text-muted">EM CONSTRUÇÃO / PRÓXIMO CAPÍTULO</span>
-            </div>
-          </article>
         )}
       </div>
     </section>

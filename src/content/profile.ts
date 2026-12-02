@@ -18,11 +18,6 @@ export interface Experience {
   areas: ExperienceArea[];
 }
 
-export interface CurrentProject {
-  name: string;
-  status: string;
-}
-
 export interface Profile {
   name: string;
   fullName: string;
@@ -31,7 +26,6 @@ export interface Profile {
   location: string;
   education: Education;
   experience: Experience;
-  currentProject: CurrentProject;
   contact: {
     email: string;
     phone: string;
@@ -71,7 +65,7 @@ export const profile: Profile = {
   fullName: 'João Guilherme Pereira Furtado',
   headline: 'Desenvolvimento web com React, TypeScript e Laravel.',
   summary:
-    'Sou estudante de Sistemas de Informação e estagiário de suporte de TI no Grupo Rio Mais, onde também desenvolvo o sistema interno de gestão de contratos da empresa. Busco um estágio em desenvolvimento web para seguir evoluindo com React, TypeScript e Laravel.',
+    'Sou estudante de Sistemas de Informação e estagiário de suporte de TI no Grupo Rio Mais. Na empresa, também desenvolvo o Mais Contratos, o sistema interno de gestão de contratos, com React, TypeScript e Laravel.',
   location: 'Cabo Frio',
   education: {
     course: 'Sistemas de Informação',
@@ -88,8 +82,8 @@ export const profile: Profile = {
       {
         title: 'Desenvolvimento do sistema interno',
         description:
-          'A convite da empresa, e além das atribuições do cargo, desenvolvo o Contract Guardian: o sistema interno de gestão de contratos, do front-end ao back-end.',
-        tag: 'Contract Guardian',
+          'A convite da empresa, e além das atribuições do cargo, desenvolvo o Mais Contratos: o sistema interno de gestão de contratos, do front-end ao back-end.',
+        tag: 'Mais Contratos',
       },
       {
         title: 'Atendimento e diagnóstico',
@@ -114,10 +108,6 @@ export const profile: Profile = {
       },
     ],
   },
-  currentProject: {
-    name: 'Contract Guardian',
-    status: 'Em desenvolvimento',
-  },
   contact: {
     email: 'joaogpfurtado@gmail.com',
     phone: '+5522974024337',
@@ -131,33 +121,33 @@ export const profile: Profile = {
 };
 
 export const skillsSummary =
-  'Uso React e TypeScript em todos os meus projetos. No Contract Guardian, levei esse trabalho ao back-end, com Laravel, PostgreSQL e Docker.';
+  'Uso React e TypeScript em todos os meus projetos. No Mais Contratos, levei esse trabalho ao back-end, com Laravel, PostgreSQL e Docker, e integrei a API da OpenAI.';
 
 export const skills: SkillGroup[] = [
   {
     title: 'Front-end',
     items: ['React', 'TypeScript', 'JavaScript', 'HTML', 'CSS', 'Tailwind CSS', 'Vite'],
-    usedIn: 'Contract Guardian, FechaFolha e este site',
+    usedIn: 'Mais Contratos, FechaFolha e este site',
   },
   {
     title: 'Back-end',
-    items: ['PHP', 'Laravel', 'APIs REST'],
-    usedIn: 'Contract Guardian',
+    items: ['PHP', 'Laravel', 'APIs REST', 'API da OpenAI'],
+    usedIn: 'Mais Contratos',
   },
   {
     title: 'Banco de dados',
     items: ['PostgreSQL'],
-    usedIn: 'Contract Guardian',
+    usedIn: 'Mais Contratos',
   },
   {
     title: 'Testes',
     items: ['Vitest', 'Testing Library', 'PHPUnit'],
-    usedIn: 'Contract Guardian',
+    usedIn: 'Mais Contratos',
   },
   {
     title: 'Ferramentas e DevOps',
     items: ['Git', 'GitHub', 'GitHub Actions', 'Docker', 'Vercel'],
-    usedIn: 'Contract Guardian, FechaFolha e este site',
+    usedIn: 'Mais Contratos, FechaFolha e este site',
   },
   {
     title: 'Infraestrutura de TI',
@@ -168,15 +158,15 @@ export const skills: SkillGroup[] = [
 
 export const projects: Project[] = [
   {
-    title: 'Contract Guardian',
+    title: 'Mais Contratos',
     status: 'Sistema interno · em desenvolvimento',
     summary:
-      'Sistema web de gestão de contratos que desenvolvo para o Grupo Rio Mais. Reúne cadastro de contratos com anexo em PDF, dashboard de custos, calendário de vencimentos, relatórios, controle de acesso por perfis e avisos por e-mail. O projeto tem mais de 120 testes automatizados rodando em integração contínua.',
+      'Sistema web de gestão de contratos que desenvolvo para o Grupo Rio Mais. Quando alguém anexa o PDF de um contrato, o sistema lê o documento com a API da OpenAI e preenche o cadastro, e um assistente responde perguntas sobre os contratos. Ele também registra renovações e reajustes, calcula o valor total e avisa por e-mail sobre vencimentos e aniversários. Tem controle de acesso por perfis e mais de 300 testes automatizados rodando em integração contínua.',
     role: 'Desenvolvimento do front-end e do back-end, a convite da empresa.',
-    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Laravel', 'PostgreSQL', 'Docker', 'GitHub Actions'],
-    screenshot: '/images/projects/contract-guardian-dashboard-wide.jpg',
-    screenshotAlt: 'Dashboard do Contract Guardian com 14 contratos fictícios: indicadores da carteira, gráfico de custos mensais, saúde dos contratos e lista dos mais recentes.',
-    screenshotCaption: 'Dashboard · dados fictícios',
+    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Laravel', 'PostgreSQL', 'Docker', 'GitHub Actions', 'API da OpenAI'],
+    screenshot: '/images/projects/mais-contratos-visao-geral.jpg',
+    screenshotAlt: 'Visão geral do Mais Contratos com 14 contratos fictícios: indicadores da carteira, linha do tempo dos próximos 90 dias, contratos que vencem em até 30 dias e custo mensal do ano.',
+    screenshotCaption: 'Visão geral · dados fictícios',
     privacy: 'Código privado · sistema interno da empresa',
   },
   {

@@ -61,14 +61,14 @@ function App() {
       <main id="conteudo">
         <section id="inicio" className="hero" aria-labelledby="hero-title">
           <div className="site-container relative">
-            <div className="hero-topline"><p>WEB COMO PONTO DE PARTIDA.</p><p><span className="status-dot" /> EM BUSCA DE OPORTUNIDADES</p></div>
+            <div className="hero-topline"><p>WEB COMO PONTO DE PARTIDA.</p><p><span className="status-dot" /> ABERTO A CONVERSAS</p></div>
             <div className="hero-backdrop" aria-hidden="true">PORTFÓLIO</div>
             <div className="hero-composition">
               <div className="hero-copy">
                 <p className="hero-greeting">Olá, eu sou</p>
                 <h1 id="hero-title">JOÃO<br />FURTADO<span>.</span></h1>
                 <p className="hero-role">DESENVOLVIMENTO.<br /><span>VONTADE DE IR ALÉM.</span></p>
-                <p className="hero-summary">Desenvolvo para a web com React, TypeScript e Laravel. Meu próximo passo é um estágio em desenvolvimento, aprendendo com um time.</p>
+                <p className="hero-summary">Desenvolvo para a web com React, TypeScript e Laravel, criando sistemas que simplificam rotinas de trabalho.</p>
                 <div className="hero-actions">
                   <a className="primary-link" href="#sobre"><span>Conheça minha trajetória</span><Arrow diagonal /></a>
                   <a className="hero-resume-link" href={profile.links.resume} download>Baixar currículo <Download /></a>
@@ -142,7 +142,7 @@ function App() {
             <p className="eyebrow" data-reveal><span>05</span> O próximo passo</p>
             <div className="contact-layout" data-reveal>
               <h2 id="contact-title">VAMOS<br /><em>CONVERSAR</em><span>?</span></h2>
-              <div className="contact-copy"><Star className="text-accent" /><p>Busco uma oportunidade em desenvolvimento para contribuir, escrever código e aprender com novos desafios.</p><ContactChannels /></div>
+              <div className="contact-copy"><Star className="text-accent" /><p>Para falar sobre desenvolvimento web, um projeto ou uma oportunidade, escolha o canal que preferir.</p><ContactChannels /></div>
             </div>
           </div>
         </section>
