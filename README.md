@@ -43,6 +43,8 @@ O `build` já roda a checagem de tipos do TypeScript antes de gerar os arquivos 
 
 A página envia os campos para `api/contact.ts`, uma função da Vercel. Ela confere os dados, descarta robôs e chama a API do Resend, para a chave nunca chegar ao navegador. Responder ao e-mail recebido vai direto para quem escreveu.
 
+O visual do e-mail fica em `api/_contactEmail.ts`: o mesmo bloco de portas do site, com o cabo no assunto escolhido, feito só com o que o Gmail aceita.
+
 Variáveis de ambiente, no projeto da Vercel:
 
 - `RESEND_API_KEY`: chave do Resend com permissão só de envio.
@@ -68,7 +70,9 @@ A página é HTML comum. A cena procura os elementos marcados com `data-scene`, 
 ## Estrutura
 
 ```text
-api/contact.ts          recebe o formulário e envia o e-mail
+api/
+  contact.ts            recebe o formulário e envia o e-mail
+  _contactEmail.ts      visual do e-mail
 public/
   curriculo-joao-furtado.pdf
   og-image.jpg          imagem da prévia de link

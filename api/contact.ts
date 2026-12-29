@@ -1,3 +1,5 @@
+import { contactEmail } from './_contactEmail.js';
+
 declare const process: { env: Record<string, string | undefined> };
 
 // Sem um domínio verificado, o Resend só envia por este endereço e só para o e-mail dono da conta.
@@ -33,8 +35,7 @@ export async function POST(request: Request): Promise<Response> {
         from: FROM,
         to: TO,
         reply_to: email,
-        subject: `${topic}: ${name}`,
-        text: `Nome: ${name}\nE-mail: ${email}\nAssunto: ${topic}\n\n${message}`,
+        ...contactEmail({ topic, name, email, message }),
       }),
       signal: AbortSignal.timeout(10_000),
     });
