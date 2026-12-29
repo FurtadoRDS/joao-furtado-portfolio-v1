@@ -35,6 +35,7 @@ export function createTitle(layout: Layout) {
 
   const group = new Group();
   const threaded: { char: string; line: number; letter: ThreadedLetter }[] = [];
+  const geometries = new Map<string, ExtrudeGeometry>();
   const range = document.createRange();
   const lines = [...heading.childNodes].filter((node) => node instanceof Text);
 
@@ -51,14 +52,15 @@ export function createTitle(layout: Layout) {
       const baseline = box.top + window.scrollY + ascent;
 
       const shapes = parseOutline(outline, fontSize / letters.unitsPerEm);
-      const geometry = new ExtrudeGeometry(shapes, {
+      const geometry = geometries.get(char) ?? new ExtrudeGeometry(shapes, {
         depth: titleFront - titleBack - bevel * 2,
         bevelThickness: bevel,
         bevelSize: bevel,
         bevelOffset: -bevel,
         bevelSegments: 4,
-        curveSegments: 14,
+        curveSegments: Math.ceil(fontSize / 20),
       });
+      geometries.set(char, geometry);
       group.add(solid(geometry, materials.letters, x, -baseline, titleBack + bevel));
 
       const span = (path: Path): Span => {

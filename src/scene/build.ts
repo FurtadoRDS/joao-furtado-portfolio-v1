@@ -15,7 +15,7 @@ import { contactRoute, heroRoute, panelRoute, screenRoute } from './routes';
 import type { Timeline } from './routes';
 import { createTitle } from './title';
 
-export interface Assets {
+interface Assets {
   photo: Texture;
   screenshots: Texture[];
 }
@@ -33,6 +33,8 @@ export interface CableRun {
 
 export interface Parts {
   root: Group;
+  /** O que aparece ao abrir a página, antes de o cabo entrar. */
+  top: Group;
   /** Um cabo por tela, um para o painel e um para o contato, nesta ordem. */
   runs: CableRun[];
   monitors: Monitor[];
@@ -104,12 +106,13 @@ export function buildParts(
     cable.update();
   });
 
+  const top = new Group().add(floor, title.group, portrait.group, firstScreen.group);
   root.add(
-    floor, title.group, portrait.group, panel.group, contact.group, message.mesh,
-    ...monitors.map(({ group }) => group), ...timeline.clips.map(({ group }) => group), ...runs.map(({ cable }) => cable.group),
+    top, panel.group, contact.group, message.mesh, ...monitors.slice(1).map(({ group }) => group),
+    ...timeline.clips.map(({ group }) => group), ...runs.map(({ cable }) => cable.group),
   );
   const routeContact = () => runs.at(-1)!.cable.route(contactPath());
-  return { root, runs, monitors, portrait, panel, clips: timeline.clips, contact, message, routeContact };
+  return { root, top, runs, monitors, portrait, panel, clips: timeline.clips, contact, message, routeContact };
 }
 
 /** Solta a memória de vídeo de uma montagem. Os materiais comuns ficam para a próxima. */

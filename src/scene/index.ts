@@ -1,11 +1,12 @@
-import { MathUtils, SRGBColorSpace, TextureLoader, Vector2 } from 'three';
+import { ImageBitmapLoader, MathUtils, Mesh, PlaneGeometry, SRGBColorSpace, Texture, Vector2 } from 'three';
 import { profile, projects } from '../content/profile';
 import { createStep, easeInOut } from './animation';
 import type { Step } from './animation';
 import { buildParts, disposeParts } from './build';
-import type { Assets, CableRun, Parts } from './build';
+import type { CableRun, Parts } from './build';
 import { measureLayout } from './layout';
 import type { Layout } from './layout';
+import { materials } from './materials';
 import { Stage } from './stage';
 
 export interface SceneState {
@@ -28,9 +29,17 @@ const INTRO_SECONDS = 2.3;
  * Cena 3D do cabo de rede. A página continua sendo HTML: a cena lê a posição dos elementos marcados
  * com data-scene e desenha por cima só o que tem volume.
  */
-export async function createScene(canvas: HTMLCanvasElement, initial: SceneState): Promise<SceneControls> {
-  const assets = await loadAssets();
-  const stage = new Stage(canvas);
+export async function createScene(context: WebGL2RenderingContext, initial: SceneState): Promise<SceneControls> {
+  const stage = new Stage(context);
+  // O material do cabo e das letras é o que mais demora. A placa de vídeo já começa por ele, enquanto o resto chega.
+  void stage.compile(new Mesh(new PlaneGeometry(), materials.cable));
+
+  // As letras em 3D ficam em cima das da página, então a fonte precisa ter chegado.
+  await document.fonts.load('650 80px "Mona Sans Variable"');
+
+  const photo = createTexture();
+  const photoReady = loadImage(photo, profile.portrait);
+  const screenshots = projects.map(() => createTexture());
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let { usedPorts, contactPort, messagesSent } = initial;
@@ -46,7 +55,7 @@ export async function createScene(canvas: HTMLCanvasElement, initial: SceneState
 
   function mount(previous: Parts | null) {
     stage.resize(layout);
-    const next = buildParts(layout, assets, usedPorts, contactPort, previous);
+    const next = buildParts(layout, { photo, screenshots }, usedPorts, contactPort, previous);
     if (previous) {
       stage.scene.remove(previous.root);
       disposeParts(previous);
@@ -175,7 +184,7 @@ export async function createScene(canvas: HTMLCanvasElement, initial: SceneState
     pointerTarget.set((clientX / layout.width - 0.5) * 2, (clientY / layout.viewportHeight - 0.5) * 2);
   }, { signal, passive: true });
   // Sem a placa de vídeo, a página volta para a versão simples.
-  canvas.addEventListener('webglcontextlost', dispose, { signal });
+  stage.canvas.addEventListener('webglcontextlost', dispose, { signal });
 
   function dispose() {
     document.documentElement.classList.remove('has-scene');
@@ -187,11 +196,21 @@ export async function createScene(canvas: HTMLCanvasElement, initial: SceneState
     stage.dispose();
   }
 
+  // A cena aparece assim que o topo da página fica pronto.
   update(0);
-  await stage.compile();
+  await Promise.all([stage.compile(parts.top), photoReady]);
   draw();
   document.documentElement.classList.add('has-scene');
+
+  // O cabo entra quando o conector dele também está pronto, e o resto termina enquanto ele anda.
+  await stage.compile(parts.runs[0]!.cable.group);
   frame = requestAnimationFrame(tick);
+  void stage.compile(parts.root);
+  projects.forEach(({ screenshot }, index) => {
+    loadImage(screenshots[index]!, screenshot)
+      .then(() => { redraw = true; })
+      .catch((error: unknown) => console.warn('Uma tela ficou sem a captura:', error));
+  });
 
   return {
     update(next) {
@@ -203,21 +222,20 @@ export async function createScene(canvas: HTMLCanvasElement, initial: SceneState
   };
 }
 
-async function loadAssets(): Promise<Assets> {
-  const loader = new TextureLoader();
-  const load = async (url: string) => {
-    const texture = await loader.loadAsync(url);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 8;
-    return texture;
-  };
-  const [photo, screenshots] = await Promise.all([
-    load(profile.portrait),
-    Promise.all(projects.map(({ screenshot }) => load(screenshot))),
-    // As letras em 3D ficam em cima das da página, então a fonte precisa ter chegado.
-    document.fonts.load('650 80px "Mona Sans Variable"'),
-  ]);
-  return { photo, screenshots };
+// O navegador abre as imagens em segundo plano, e elas entram na cena sem travar a página.
+const imageLoader = new ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+
+async function loadImage(texture: Texture, url: string) {
+  texture.image = await imageLoader.loadAsync(url);
+  texture.needsUpdate = true;
+}
+
+function createTexture() {
+  const texture = new Texture();
+  texture.flipY = false;
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
 }
 
 /** No celular, a barra do navegador some e volta com a rolagem: essa diferença de altura não conta. */

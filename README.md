@@ -67,6 +67,10 @@ O título fica em `src/components/Hero.tsx`. As letras dele em 3D vêm de `src/s
 
 A página é HTML comum. A cena procura os elementos marcados com `data-scene`, mede onde eles estão e desenha por cima só o que tem volume. Quando a página muda de tamanho, ela mede tudo de novo. Se nada se mexe, nada é desenhado.
 
+Para abrir rápido, a cena aparece assim que o topo da página fica pronto, e o resto termina enquanto o cabo entra. Até lá, o título já aparece em relevo, feito só com CSS. As peças também usam todas o mesmo tipo de material, porque a placa de vídeo demora para preparar cada um.
+
+O reflexo que brilha no cabo e nas letras já vem calculado, em `src/scene/studio.json`. Para mudar as luzes, edite `scripts/studio.mjs` e rode `npm run studio`.
+
 ## Estrutura
 
 ```text
@@ -77,6 +81,7 @@ public/
   curriculo-joao-furtado.pdf
   og-image.jpg          imagem da prévia de link
   images/
+scripts/studio.mjs      calcula o reflexo do estúdio de luz
 src/
   components/           seções da página e Scene, que decide se o 3D entra
   content/profile.ts    textos e dados do site
@@ -87,8 +92,10 @@ src/
     contactBlock.ts     portas do contato e a ponta do cabo
     stage.ts            câmera, luz e renderizador
     softShadows.ts      sombra que amolece com a distância
+    studio.ts           reflexo do estúdio de luz
   App.tsx
   styles.css            cores, fonte e medidas
+vercel.json             por quanto tempo o navegador guarda os arquivos
 ```
 
 A fonte Mona Sans é servida localmente pelo pacote Fontsource.

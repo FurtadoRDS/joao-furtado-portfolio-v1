@@ -53,6 +53,16 @@
   font-weight: 650;
 }
 
+/* Relevo do título até a cena 3D entrar, com a mesma luz dela. No computador, a página é vista mais de lado. */
+@utility relief {
+  color: #222524;
+  text-shadow: 0 .02em var(--color-ink), 0 .04em var(--color-ink), .16em .28em .25em rgb(23 33 28 / .9);
+
+  @variant wide {
+    text-shadow: .012em .008em var(--color-ink), .023em .016em var(--color-ink), .16em .16em .14em rgb(23 33 28 / .75);
+  }
+}
+
 @utility text-link {
   display: inline-flex;
   align-items: center;
