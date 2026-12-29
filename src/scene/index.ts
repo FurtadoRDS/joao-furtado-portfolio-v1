@@ -4,13 +4,21 @@ import { createStep, easeInOut } from './animation';
 import type { Step } from './animation';
 import { buildParts, disposeParts } from './build';
 import type { Assets, CableRun, Parts } from './build';
-import { measureLayout, sceneElement } from './layout';
+import { measureLayout } from './layout';
 import type { Layout } from './layout';
-import { setLed } from './parts';
 import { Stage } from './stage';
 
+export interface SceneState {
+  /** Ferramentas usadas no projeto escolhido, uma posição por porta do painel. */
+  usedPorts: boolean[];
+  /** Porta escolhida no contato, ou null enquanto a ponta do cabo está solta. */
+  contactPort: number | null;
+  /** Quantas mensagens já saíram pelo formulário. */
+  messagesSent: number;
+}
+
 export interface SceneControls {
-  setUsedPorts(used: boolean[]): void;
+  update(state: SceneState): void;
   dispose(): void;
 }
 
@@ -20,13 +28,12 @@ const INTRO_SECONDS = 2.3;
  * Cena 3D do cabo de rede. A página continua sendo HTML: a cena lê a posição dos elementos marcados
  * com data-scene e desenha por cima só o que tem volume.
  */
-export async function createScene(canvas: HTMLCanvasElement, initialPorts: boolean[]): Promise<SceneControls> {
+export async function createScene(canvas: HTMLCanvasElement, initial: SceneState): Promise<SceneControls> {
   const assets = await loadAssets();
   const stage = new Stage(canvas);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const contact = sceneElement('contact');
 
-  let usedPorts = initialPorts;
+  let { usedPorts, contactPort, messagesSent } = initial;
   let layout = measureLayout();
   let parts = mount(null);
   let redraw = true;
@@ -34,13 +41,12 @@ export async function createScene(canvas: HTMLCanvasElement, initialPorts: boole
   let intro = scroll > 40 ? 1 : 0;
   let clock = 0;
   let portsChangedAt = 0;
-  let atContact = false;
   const pointer = new Vector2();
   const pointerTarget = new Vector2();
 
   function mount(previous: Parts | null) {
     stage.resize(layout);
-    const next = buildParts(layout, assets, usedPorts, previous);
+    const next = buildParts(layout, assets, usedPorts, contactPort, previous);
     if (previous) {
       stage.scene.remove(previous.root);
       disposeParts(previous);
@@ -73,18 +79,32 @@ export async function createScene(canvas: HTMLCanvasElement, initialPorts: boole
       changed = true;
     }
 
+    if (moveContactTip(step)) changed = true;
     if (growCables(step)) changed = true;
     parts.monitors.forEach((monitor, index) => {
       if (monitor.update(isConnected(parts.runs[index]!), step)) changed = true;
     });
     const contactRun = parts.runs.at(-1)!;
-    setLed(parts.contactLed, isConnected(contactRun));
+    parts.contact.light(isConnected(contactRun) ? contactPort : null);
+    if (parts.message.update(contactRun.cable, step)) changed = true;
     for (const clip of parts.clips) {
       const arrived = contactRun.cable.shown > 10 && contactRun.cable.tipY > clip.y + 6;
       if (clip.update(arrived, step)) changed = true;
     }
     if (parts.panel.update(usedPorts, clock - portsChangedAt, step)) changed = true;
     return changed;
+  }
+
+  /** Quando a porta escolhida no contato muda, a ponta do cabo solta, anda e encaixa na outra. */
+  function moveContactTip(step: Step) {
+    const { cable, slack } = parts.runs.at(-1)!;
+    const left = cable.length - cable.shown;
+    if (!step.still && left < slack * 0.6) return false;
+    if (!parts.contact.moveTip(contactPort, step)) return false;
+    parts.routeContact();
+    cable.shown = cable.length - left;
+    cable.update();
+    return true;
   }
 
   /** O primeiro cabo se desenha sozinho ao abrir a página. Os outros crescem com a rolagem. */
@@ -101,7 +121,7 @@ export async function createScene(canvas: HTMLCanvasElement, initialPorts: boole
       if (isFirst && intro < 1 && scroll <= 4) {
         shown = start * easeInOut(intro);
       } else {
-        const end = isLast && !atContact ? cable.length - slack : cable.length;
+        const end = isLast && !parts.contact.isAt(contactPort) ? cable.length - slack : cable.length;
         const target = isFirst ? MathUtils.lerp(start, end, progress) : end * progress;
         shown = step.approach(cable.shown, target, isLast && progress === 1 ? 14 : 9);
       }
@@ -154,9 +174,6 @@ export async function createScene(canvas: HTMLCanvasElement, initialPorts: boole
     if (pointerType !== 'mouse') return;
     pointerTarget.set((clientX / layout.width - 0.5) * 2, (clientY / layout.viewportHeight - 0.5) * 2);
   }, { signal, passive: true });
-  for (const [event, inside] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]] as const) {
-    contact.addEventListener(event, () => { atContact = inside; }, { signal });
-  }
   // Sem a placa de vídeo, a página volta para a versão simples.
   canvas.addEventListener('webglcontextlost', dispose, { signal });
 
@@ -177,9 +194,10 @@ export async function createScene(canvas: HTMLCanvasElement, initialPorts: boole
   frame = requestAnimationFrame(tick);
 
   return {
-    setUsedPorts(used) {
-      usedPorts = used;
-      portsChangedAt = clock;
+    update(next) {
+      if (next.usedPorts !== usedPorts) portsChangedAt = clock;
+      if (next.messagesSent > messagesSent) parts.message.send();
+      ({ usedPorts, contactPort, messagesSent } = next);
     },
     dispose,
   };

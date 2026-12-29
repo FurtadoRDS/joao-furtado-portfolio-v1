@@ -3,16 +3,16 @@ import type { Material, Texture } from 'three';
 import { Cable } from './cable';
 import type { Point } from './cable';
 import { CableClip } from './cableClip';
-import { pageRect, raisedRect, sceneElement } from './layout';
-import type { Layout, Rect } from './layout';
+import { ContactBlock } from './contactBlock';
+import { pageRect, sceneElement } from './layout';
+import type { Layout } from './layout';
 import { materials, wireMaterials } from './materials';
+import { Message } from './message';
 import { Monitor } from './monitor';
-import { createLed, createSocket, roundedBox, solid } from './parts';
-import type { Led } from './parts';
 import { PortPanel } from './portPanel';
 import { Portrait } from './portrait';
 import { contactRoute, heroRoute, panelRoute, screenRoute } from './routes';
-import type { ContactBlock, Timeline } from './routes';
+import type { Timeline } from './routes';
 import { createTitle } from './title';
 
 export interface Assets {
@@ -27,7 +27,7 @@ export interface CableRun {
   start: number;
   from: number;
   to: number;
-  /** Quanto falta para encaixar quando ninguém está no bloco de contato. */
+  /** Quanto a ponta fica longe da porta enquanto está solta. */
   slack: number;
 }
 
@@ -39,11 +39,16 @@ export interface Parts {
   portrait: Portrait;
   panel: PortPanel;
   clips: CableClip[];
-  contactLed: Led;
+  contact: ContactBlock;
+  message: Message;
+  /** Refaz o último trecho quando a ponta do cabo anda pelas portas do contato. */
+  routeContact(): void;
 }
 
 /** Monta a cena a partir da posição dos elementos da página. Ao remontar, mantém o andamento das animações. */
-export function buildParts(layout: Layout, assets: Assets, usedPorts: boolean[], previous: Parts | null): Parts {
+export function buildParts(
+  layout: Layout, assets: Assets, usedPorts: boolean[], contactPort: number | null, previous: Parts | null,
+): Parts {
   const { width, viewportHeight, pageHeight, compact, scale, unit } = layout;
   const root = new Group();
 
@@ -65,7 +70,9 @@ export function buildParts(layout: Layout, assets: Assets, usedPorts: boolean[],
   if (!firstScreen || !lastScreen) throw new Error('A cena precisa de pelo menos um projeto');
 
   const timeline = createTimeline(layout);
-  const contact = createContactBlock(layout);
+  const contact = new ContactBlock(layout, contactPort);
+  const message = new Message(layout.cableRadius);
+  const contactPath = () => contactRoute(layout, panel.rect, timeline, contact);
 
   // Fim de cada trecho: quando a peça de destino chega em uma altura confortável da tela.
   const lastScroll = Math.max(1, pageHeight - viewportHeight - 6);
@@ -87,7 +94,7 @@ export function buildParts(layout: Layout, assets: Assets, usedPorts: boolean[],
     }),
     addRun(panelRoute(layout, lastScreen, panel.rect), false, scrollAt(lastScreen.bottom, 0.86), scrollAt(panel.rect.y, 0.6)),
     addRun(
-      contactRoute(layout, panel.rect, timeline, contact), true,
+      contactPath(), true,
       scrollAt(panel.rect.y + panel.rect.height, 0.86), scrollAt(contact.rect.y, 0.62), 62 * unit,
     ),
   ];
@@ -98,10 +105,11 @@ export function buildParts(layout: Layout, assets: Assets, usedPorts: boolean[],
   });
 
   root.add(
-    floor, title.group, portrait.group, panel.group, contact.group,
+    floor, title.group, portrait.group, panel.group, contact.group, message.mesh,
     ...monitors.map(({ group }) => group), ...timeline.clips.map(({ group }) => group), ...runs.map(({ cable }) => cable.group),
   );
-  return { root, runs, monitors, portrait, panel, clips: timeline.clips, contactLed: contact.led };
+  const routeContact = () => runs.at(-1)!.cable.route(contactPath());
+  return { root, runs, monitors, portrait, panel, clips: timeline.clips, contact, message, routeContact };
 }
 
 /** Solta a memória de vídeo de uma montagem. Os materiais comuns ficam para a próxima. */
@@ -139,18 +147,4 @@ function createTimeline(layout: Layout): Timeline {
   // A presilha fica na altura da primeira linha do título.
   const clips = titles.map((title) => new CableClip(layout, x, title.y + Math.min(title.height / 2, 20)));
   return { x, bottom: y + height, clips };
-}
-
-function createContactBlock(layout: Layout): ContactBlock & { group: Group; led: Led } {
-  const { unit, depth, compact } = layout;
-  const rect: Rect = raisedRect(layout, pageRect(sceneElement('contact')), depth.block + 26);
-  const { x, y, width, height } = rect;
-  const socketX = x + width * (compact ? 0.925 : 0.9);
-  const led = createLed(4, socketX + (compact ? -46 : 50) * unit, -y + 3, depth.block + 25);
-  const group = new Group().add(
-    solid(roundedBox(width, height, 28, 4, 12), materials.gear, x + width / 2, -(y + height / 2), depth.block + 12),
-    createSocket(unit, socketX, -y + 3.5, depth.block + 12),
-    led,
-  );
-  return { rect, socketX, group, led };
 }

@@ -142,6 +142,37 @@
   }
 }
 
+/* Portas do contato na versão sem 3D: a entrada na borda do bloco e o conector na escolhida */
+.plug-port {
+  &::before, &::after {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  &::before {
+    content: "";
+    top: -24px;
+    width: 40px;
+    height: 10px;
+    border-radius: 2px 2px 0 0;
+    background: var(--color-gear);
+  }
+
+  &:has(:checked)::after {
+    content: "";
+    top: -66px;
+    width: 28px;
+    height: 42px;
+    border-radius: 5px 5px 0 0;
+    background: repeating-linear-gradient(var(--color-cable) 0 7px, var(--color-cable-dark) 7px 10px);
+  }
+
+  .has-scene &::before, .has-scene &::after {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

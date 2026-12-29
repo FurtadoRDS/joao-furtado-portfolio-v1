@@ -116,3 +116,10 @@ export const timeline: TimelineItem[] = [
   { title: 'Sistemas de Informação', detail: 'Estácio, 4º período. Conclusão prevista em 2029.' },
   { title: 'Técnico em Eletrotécnica', detail: 'Escola Técnica Star Brasil. Concluído.' },
 ];
+
+/** Assuntos do formulário. Cada um é uma porta no bloco de contato, nesta ordem. */
+export const contactTopics = [
+  { name: 'Proposta de trabalho', hint: 'Empresa, função e formato de trabalho…' },
+  { name: 'Site ou sistema', hint: 'O que ele precisa fazer e para quando…' },
+  { name: 'Outro assunto', hint: 'Pode escrever à vontade…' },
+];
