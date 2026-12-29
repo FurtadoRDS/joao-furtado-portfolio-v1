@@ -1,187 +1,118 @@
-export interface Education {
-  course: string;
-  institution: string;
-  graduationYear: string;
-}
-
-export interface ExperienceArea {
-  title: string;
-  description: string;
-  tag?: string;
-}
-
-export interface Experience {
-  role: string;
-  company: string;
-  period: string;
-  summary: string;
-  areas: ExperienceArea[];
-}
-
-export interface Profile {
-  name: string;
-  fullName: string;
-  headline: string;
-  summary: string;
-  location: string;
-  education: Education;
-  experience: Experience;
-  contact: {
-    email: string;
-    phone: string;
-    phoneDisplay: string;
-  };
-  links: {
-    github: string;
-    linkedin: string;
-    resume: string;
-  };
-}
-
-export interface SkillGroup {
-  title: string;
-  items: string[];
-  usedIn: string;
-}
-
 export interface Project {
   title: string;
   summary: string;
-  role: string;
-  technologies: string[];
-  status?: string;
-  note?: string;
-  screenshot?: string;
-  screenshotAlt?: string;
-  screenshotCaption?: string;
-  repository?: string;
+  highlights: string[];
+  /** Tecnologias e observações, em uma linha de apoio. */
+  details: string;
+  screenshot: string;
+  screenshotAlt: string;
+  screenshotCaption: string;
   demo?: string;
-  demoHint?: string;
-  privacy?: string;
+  repository?: string;
 }
 
-export const profile: Profile = {
+export interface TimelineItem {
+  title: string;
+  detail: string;
+  facts?: { label: string; text: string }[];
+}
+
+export const profile = {
   name: 'João Furtado',
   fullName: 'João Guilherme Pereira Furtado',
-  headline: 'Desenvolvimento web com React, TypeScript e Laravel.',
-  summary:
-    'Sou estudante de Sistemas de Informação e estagiário de suporte de TI no Grupo Rio Mais. Na empresa, também desenvolvo o Mais Contratos, o sistema interno de gestão de contratos, com React, TypeScript e Laravel.',
-  location: 'Cabo Frio',
-  education: {
-    course: 'Sistemas de Informação',
-    institution: 'Estácio',
-    graduationYear: '2029',
-  },
-  experience: {
-    role: 'Estagiário de Suporte de TI',
-    company: 'Grupo Rio Mais',
-    period: 'Junho de 2026 — atual',
-    summary:
-      'Atuo no atendimento a usuários e na infraestrutura de TI da empresa, com suporte presencial e remoto, manutenção de rede, organização de racks e instalação de CFTV. A convite da empresa, também desenvolvo o sistema interno de gestão de contratos.',
-    areas: [
-      {
-        title: 'Desenvolvimento do sistema interno',
-        description:
-          'A convite da empresa, e além das atribuições do cargo, desenvolvo o Mais Contratos: o sistema interno de gestão de contratos, do front-end ao back-end.',
-        tag: 'Mais Contratos',
-      },
-      {
-        title: 'Atendimento e diagnóstico',
-        description:
-          'Resolvo problemas de computadores, impressoras, rede, e-mail e acessos. Diagnostico a causa e explico a solução em linguagem simples, com registro e acompanhamento de chamados no Auvo.',
-        tag: 'Chamados / Auvo',
-      },
-      {
-        title: 'Rede e conectividade',
-        description:
-          'Atuo na manutenção da rede da empresa, com roteadores, switches e Wi-Fi.',
-      },
-      {
-        title: 'Racks e cabeamento',
-        description:
-          'Organizei racks em diversas franquias, identificando cabos e equipamentos para facilitar a manutenção.',
-      },
-      {
-        title: 'Câmeras e DVR',
-        description:
-          'Instalo e configuro câmeras e DVR, incluindo cabeamento, posicionamento, gravação e acesso remoto. Realizei cerca de 40 instalações de CFTV em clínicas e bases da empresa, além das manutenções.',
-      },
-    ],
-  },
-  contact: {
-    email: 'joaogpfurtado@gmail.com',
-    phone: '+5522974024337',
-    phoneDisplay: '+55 (22) 97402-4337',
-  },
-  links: {
-    github: 'https://github.com/FurtadoRDS',
-    linkedin: 'https://www.linkedin.com/in/joao-guilherme-pereira-furtado',
-    resume: '/curriculo-joao-furtado.pdf',
-  },
+  city: 'Cabo Frio',
+  intro:
+    'Sou João Furtado, estudante de Sistemas de Informação e estagiário de suporte de TI no Grupo Rio Mais. Lá eu cuido de rede, racks e câmeras e desenvolvo o sistema de contratos da empresa, com React, TypeScript e Laravel.',
+  portrait: '/images/joao-furtado-recorte.webp',
+  email: 'joaogpfurtado@gmail.com',
+  whatsapp: { label: '(22) 97600-2248', url: 'https://wa.me/5522976002248' },
+  github: 'https://github.com/FurtadoRDS',
+  linkedin: 'https://www.linkedin.com/in/joao-guilherme-pereira-furtado',
+  resume: '/curriculo-joao-furtado.pdf',
 };
-
-export const skillsSummary =
-  'Uso React e TypeScript em todos os meus projetos. No Mais Contratos, levei esse trabalho ao back-end, com Laravel, PostgreSQL e Docker, e integrei a API da OpenAI.';
-
-export const skills: SkillGroup[] = [
-  {
-    title: 'Front-end',
-    items: ['React', 'TypeScript', 'JavaScript', 'HTML', 'CSS', 'Tailwind CSS', 'Vite'],
-    usedIn: 'Mais Contratos, FechaFolha e este site',
-  },
-  {
-    title: 'Back-end',
-    items: ['PHP', 'Laravel', 'APIs REST', 'API da OpenAI'],
-    usedIn: 'Mais Contratos',
-  },
-  {
-    title: 'Banco de dados',
-    items: ['PostgreSQL'],
-    usedIn: 'Mais Contratos',
-  },
-  {
-    title: 'Testes',
-    items: ['Vitest', 'Testing Library', 'PHPUnit'],
-    usedIn: 'Mais Contratos',
-  },
-  {
-    title: 'Ferramentas e DevOps',
-    items: ['Git', 'GitHub', 'GitHub Actions', 'Docker', 'Vercel'],
-    usedIn: 'Mais Contratos, FechaFolha e este site',
-  },
-  {
-    title: 'Infraestrutura de TI',
-    items: ['Redes', 'Cabeamento', 'CFTV', 'Help desk'],
-    usedIn: 'Estágio no Grupo Rio Mais',
-  },
-];
 
 export const projects: Project[] = [
   {
     title: 'Mais Contratos',
-    status: 'Sistema interno · em desenvolvimento',
     summary:
-      'Sistema web de gestão de contratos que desenvolvo para o Grupo Rio Mais. Quando alguém anexa o PDF de um contrato, o sistema lê o documento com a API da OpenAI e preenche o cadastro, e um assistente responde perguntas sobre os contratos. Ele também registra renovações e reajustes, calcula o valor total e avisa por e-mail sobre vencimentos e aniversários. Tem controle de acesso por perfis e mais de 300 testes automatizados rodando em integração contínua.',
-    role: 'Desenvolvimento do front-end e do back-end, a convite da empresa.',
-    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Laravel', 'PostgreSQL', 'Docker', 'GitHub Actions', 'API da OpenAI'],
+      'Sistema interno de gestão de contratos do Grupo Rio Mais, em desenvolvimento. Faço o front-end e o back-end, a convite da empresa.',
+    highlights: [
+      'A IA lê o PDF e preenche o cadastro',
+      'Avisa por e-mail 90 dias antes de cada contrato acabar',
+      'Mais de 400 testes automatizados',
+    ],
+    details:
+      'React, TypeScript, Tailwind CSS, Laravel, PostgreSQL, Docker e API da OpenAI. O código é privado, da empresa.',
     screenshot: '/images/projects/mais-contratos-visao-geral.jpg',
-    screenshotAlt: 'Visão geral do Mais Contratos com 14 contratos fictícios: indicadores da carteira, linha do tempo dos próximos 90 dias, contratos que vencem em até 30 dias e custo mensal do ano.',
-    screenshotCaption: 'Visão geral · dados fictícios',
-    privacy: 'Código privado · sistema interno da empresa',
+    screenshotAlt:
+      'Visão geral do Mais Contratos com contratos fictícios: indicadores da carteira, linha do tempo dos próximos 90 dias, contratos que vencem em até 30 dias e custo mensal do ano.',
+    screenshotCaption: 'Visão geral, com dados fictícios',
   },
   {
     title: 'FechaFolha',
-    status: 'Aplicação web · armazenamento local',
-    summary:
-      'Aplicação para organizar o fechamento de salários e comissões de múltiplas lojas. Permite cadastrar funcionários, calcular comissões fixas ou percentuais, consultar os totais da rede e exportar relatórios Excel em formatos para celular e computador.',
-    role: 'Desenvolvimento da aplicação web.',
-    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'xlsx-js-style'],
-    note:
-      'A aplicação armazena os dados localmente no navegador, sem sincronização entre dispositivos. O escopo é o fechamento de salários base e comissões.',
+    summary: 'Aplicação web que fecha salários e comissões de várias lojas.',
+    highlights: [
+      'Comissão fixa ou em porcentagem',
+      'Relatório em Excel para celular e computador',
+      'Dados salvos no navegador, sem servidor',
+    ],
+    details: 'React, TypeScript, Tailwind CSS e Vite.',
     screenshot: '/images/projects/fechafolha-dashboard.jpg',
-    screenshotAlt: 'Interface do FechaFolha com uma loja e funcionários fictícios, indicadores de vendas, salários e comissões.',
-    screenshotCaption: 'Fechamento por loja · dados fictícios',
-    repository: 'https://github.com/FurtadoRDS/fechafolha-agilizador-de-folha',
+    screenshotAlt:
+      'Tela do FechaFolha com uma loja e funcionários fictícios, indicadores de vendas, salários e comissões.',
+    screenshotCaption: 'Fechamento por loja, com dados fictícios',
     demo: 'https://fechafolha-phi.vercel.app/',
+    repository: 'https://github.com/FurtadoRDS/fechafolha-agilizador-de-folha',
   },
+];
+
+/** Cada ferramenta é uma porta do painel, nesta ordem. */
+export const toolGroups = [
+  { title: 'Front-end', tools: ['React', 'TypeScript', 'JavaScript', 'HTML', 'CSS', 'Tailwind CSS', 'Vite'] },
+  { title: 'Back-end', tools: ['PHP', 'Laravel', 'APIs REST', 'API da OpenAI'] },
+  { title: 'Banco de dados', tools: ['PostgreSQL'] },
+  { title: 'Testes', tools: ['Vitest', 'Testing Library', 'PHPUnit'] },
+  { title: 'Ferramentas e DevOps', tools: ['Git', 'GitHub', 'GitHub Actions', 'Docker', 'Vercel'] },
+  { title: 'Infraestrutura de TI', tools: ['Redes', 'Cabeamento', 'CFTV', 'Help desk'] },
+] as const;
+
+export type Tool = (typeof toolGroups)[number]['tools'][number];
+
+export interface ToolUse {
+  name: string;
+  tools: Tool[];
+}
+
+const webTools: Tool[] = ['React', 'TypeScript', 'JavaScript', 'HTML', 'CSS', 'Tailwind CSS', 'Vite', 'Git', 'GitHub'];
+
+/** Onde usei cada ferramenta. Cada item vira um botão acima do painel. */
+export const toolUses: [ToolUse, ...ToolUse[]] = [
+  {
+    name: 'Mais Contratos',
+    tools: [
+      ...webTools, 'PHP', 'Laravel', 'APIs REST', 'API da OpenAI', 'PostgreSQL',
+      'Vitest', 'Testing Library', 'PHPUnit', 'GitHub Actions', 'Docker',
+    ],
+  },
+  { name: 'FechaFolha', tools: [...webTools, 'Vercel'] },
+  { name: 'Este site', tools: [...webTools, 'Vercel'] },
+  { name: 'Estágio de TI', tools: ['Redes', 'Cabeamento', 'CFTV', 'Help desk'] },
+];
+
+export const timeline: TimelineItem[] = [
+  {
+    title: 'Estagiário de suporte de TI',
+    detail: 'Grupo Rio Mais, em Cabo Frio. De junho de 2026 até hoje.',
+    facts: [
+      {
+        label: 'Sistema interno',
+        text: 'A convite da empresa, desenvolvo o Mais Contratos, do front-end ao back-end.',
+      },
+      { label: 'Atendimento', text: 'Computadores, impressoras, e-mail e acessos, com registro no Auvo.' },
+      { label: 'Rede e racks', text: 'Roteadores, switches, Wi-Fi e racks organizados em diversas franquias.' },
+      { label: 'Câmeras', text: 'Cerca de 50 instalações de câmeras e DVR em clínicas e bases da empresa.' },
+    ],
+  },
+  { title: 'Sistemas de Informação', detail: 'Estácio, 4º período. Conclusão prevista em 2029.' },
+  { title: 'Técnico em Eletrotécnica', detail: 'Escola Técnica Star Brasil. Concluído.' },
 ];

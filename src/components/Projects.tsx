@@ -1,128 +1,58 @@
-import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
 import { projects } from '../content/profile';
-import { Arrow, Lock } from './Icons';
 
 export function Projects() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [previousIndex, setPreviousIndex] = useState<number | null>(null);
-  const [direction, setDirection] = useState<'next' | 'previous'>('next');
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const transitionLocked = useRef(false);
-  const transitionTimer = useRef<number | undefined>(undefined);
-  const hasMultipleProjects = projects.length > 1;
-
-  useEffect(() => () => window.clearTimeout(transitionTimer.current), []);
-
-  function changeProject(step: -1 | 1) {
-    if (!hasMultipleProjects || transitionLocked.current) return;
-
-    const focusedElement = document.activeElement;
-    if (focusedElement?.closest('.project-slide') && carouselRef.current?.contains(focusedElement)) {
-      carouselRef.current.focus({ preventScroll: true });
-    }
-
-    setDirection(step === 1 ? 'next' : 'previous');
-    setActiveIndex((currentIndex) => (currentIndex + step + projects.length) % projects.length);
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setPreviousIndex(null);
-      return;
-    }
-
-    transitionLocked.current = true;
-    setPreviousIndex(activeIndex);
-    transitionTimer.current = window.setTimeout(() => {
-      setPreviousIndex(null);
-      transitionLocked.current = false;
-    }, 560);
-  }
-
-  function handleCarouselKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (!hasMultipleProjects) return;
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-
-    event.preventDefault();
-    changeProject(event.key === 'ArrowRight' ? 1 : -1);
-  }
-
   return (
-    <section id="projetos" className="section-border" aria-labelledby="projects-title">
-      <div className="site-container py-16 md:py-24">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow"><span>04</span> O que estou construindo</p>
-          <h2 id="projects-title" className="section-title">Código em <em>movimento.</em></h2>
-        </div>
+    <section id="projetos" className="page-width pt-[150px] wide:pt-[120px]" aria-labelledby="projects-title">
+      <h2 id="projects-title" className="-ml-[.03em] text-section">Projetos</h2>
 
-        {projects.length > 0 && (
-          <div
-            ref={carouselRef}
-            className="project-carousel"
-            role="region"
-            aria-roledescription={hasMultipleProjects ? 'carrossel' : undefined}
-            aria-labelledby="projects-title"
-            tabIndex={-1}
-            onKeyDown={handleCarouselKeyDown}
-            data-reveal
+      {projects.map((project, index) => {
+        const screenOnLeft = index % 2 === 1;
+        return (
+          <article
+            key={project.title}
+            data-scene="project"
+            className={`mt-[88px] flex flex-col gap-[30px] not-first-of-type:mt-[150px] wide:mt-[84px] wide:grid wide:items-start wide:gap-[52px] wide:not-first-of-type:mt-[200px] ${
+              screenOnLeft ? 'wide:grid-cols-[minmax(0,860fr)_minmax(0,384fr)]' : 'wide:grid-cols-[minmax(0,384fr)_minmax(0,860fr)]'
+            }`}
           >
-            {hasMultipleProjects && (
-              <div className="project-carousel-toolbar">
-                <p className="project-carousel-label">Explore os projetos</p>
-                <div className="project-carousel-controls" role="group" aria-label="Navegar pelos projetos">
-                  <button className="project-carousel-arrow project-carousel-arrow-previous" type="button" aria-label="Projeto anterior" aria-controls="project-slides" aria-disabled={previousIndex !== null} onClick={() => changeProject(-1)}><Arrow /></button>
-                  <span className="project-carousel-counter" aria-hidden="true"><strong>{String(activeIndex + 1).padStart(2, '0')}</strong><span>/</span>{String(projects.length).padStart(2, '0')}</span>
-                  <button className="project-carousel-arrow" type="button" aria-label="Próximo projeto" aria-controls="project-slides" aria-disabled={previousIndex !== null} onClick={() => changeProject(1)}><Arrow /></button>
-                </div>
-              </div>
-            )}
-            <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">Projeto {activeIndex + 1} de {projects.length}: {projects[activeIndex]?.title}</p>
-            <div id="project-slides" className={`project-carousel-slides project-carousel-${direction}`}>
-            {projects.map((project, index) => {
-              const isActive = index === activeIndex;
-              const isLeaving = index === previousIndex;
-
-              return (
-              <article
-                key={project.title}
-                className={`project-card project-card-featured project-slide${isActive ? ' is-active' : ''}${isLeaving ? ' is-leaving' : ''}${isActive && previousIndex !== null ? ' is-entering' : ''}`}
-                aria-roledescription={hasMultipleProjects ? 'slide' : undefined}
-                aria-label={`${index + 1} de ${projects.length}: ${project.title}`}
-                aria-hidden={!isActive}
-                inert={!isActive}
+            <figure className={screenOnLeft ? '' : 'wide:order-2'}>
+              <div
+                data-screen
+                className="aspect-860/512 rounded-xl bg-gear px-[1.63%] pt-[1.63%] pb-[3.4%] shadow-[18px_30px_50px_-12px_rgb(20_28_24/.55)] scene:bg-transparent scene:shadow-none"
               >
-                {project.screenshot && (
-                  <figure className="project-preview">
-                    <div className="project-preview-screen">
-                      <img src={project.screenshot} alt={project.screenshotAlt ?? `Interface de ${project.title}`} loading="lazy" width="1600" height="900" />
-                    </div>
-                    <figcaption>{project.screenshotCaption ?? 'Dashboard · prévia da interface'}</figcaption>
-                  </figure>
-                )}
-                <div className="project-details">
-                  {project.status && <p className="project-status"><span className="status-dot" />{project.status}</p>}
-                  <h3>{project.title}</h3>
-                  <p>{project.summary}</p>
-                  <p>Minha participação: {project.role}</p>
-                  <ul className="flex flex-wrap gap-2" aria-label="Tecnologias utilizadas">
-                    {project.technologies.map((technology) => <li className="tag" key={technology}>{technology}</li>)}
-                  </ul>
-                  {project.note && <p className="project-note">{project.note}</p>}
-                  <div className="project-links">
-                    {project.demo && <a className="text-link" href={project.demo} target="_blank" rel="noreferrer" aria-label={`Ver demonstração de ${project.title} (abre em nova aba)`}>Ver demonstração <Arrow diagonal /></a>}
-                    {project.repository && <a className="text-link" href={project.repository} target="_blank" rel="noreferrer" aria-label={`Ver repositório de ${project.title} no GitHub (abre em nova aba)`}>Ver repositório <Arrow diagonal /></a>}
-                    {project.privacy && <p className="project-privacy"><Lock />{project.privacy}</p>}
-                  </div>
-                  {project.demoHint && <p className="project-demo-hint">{project.demoHint}</p>}
+                <img
+                  src={project.screenshot}
+                  alt={project.screenshotAlt}
+                  width="1600"
+                  height="900"
+                  loading="lazy"
+                  className="size-full rounded-[3px] object-cover scene:opacity-0"
+                />
+              </div>
+              <figcaption className={`mt-[18px] text-[15px] text-support wide:mt-[26px] ${screenOnLeft ? '' : 'wide:text-right'}`}>
+                {project.screenshotCaption}
+              </figcaption>
+            </figure>
+
+            <div data-text className="flex flex-col gap-5 wide:-mt-2">
+              <h3 className="text-project">{project.title}</h3>
+              <p>{project.summary}</p>
+              <ul className="font-semibold">
+                {project.highlights.map((highlight) => (
+                  <li key={highlight} className="border-t border-line py-3 first:border-t-[1.5px] first:border-ink">{highlight}</li>
+                ))}
+              </ul>
+              <p className="text-note text-support">{project.details}</p>
+              {(project.demo || project.repository) && (
+                <div className="flex flex-wrap gap-x-[22px]">
+                  {project.demo && <a className="text-link" href={project.demo} target="_blank" rel="noreferrer">Abrir demonstração</a>}
+                  {project.repository && <a className="text-link" href={project.repository} target="_blank" rel="noreferrer">Ver código</a>}
                 </div>
-              </article>
-              );
-            })}
+              )}
             </div>
-          </div>
-        )}
-      </div>
+          </article>
+        );
+      })}
     </section>
   );
 }
