@@ -43,7 +43,7 @@ export function Scene({ usedPorts, contactPort, messagesSent }: SceneState) {
     <canvas
       ref={canvas}
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-300 scene:opacity-100"
+      className="pointer-events-none absolute top-0 left-0 opacity-0 scene:opacity-100"
     />
   );
 }

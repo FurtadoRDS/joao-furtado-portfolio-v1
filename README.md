@@ -67,7 +67,7 @@ O título fica em `src/components/Hero.tsx`. As letras dele em 3D vêm de `src/s
 
 A página é HTML comum. A cena procura os elementos marcados com `data-scene`, mede onde eles estão e desenha por cima só o que tem volume. Quando a página muda de tamanho, ela mede tudo de novo. Se nada se mexe, nada é desenhado.
 
-Para abrir rápido, a cena aparece assim que o topo da página fica pronto, e o resto termina enquanto o cabo entra. As peças também usam todas o mesmo tipo de material, porque a placa de vídeo demora para preparar cada um.
+Para abrir rápido, a cena aparece assim que o topo da página fica pronto, e o resto termina enquanto o cabo entra. Até lá, o título já aparece em relevo, feito só com CSS. As peças também usam todas o mesmo tipo de material, porque a placa de vídeo demora para preparar cada um.
 
 O reflexo que brilha no cabo e nas letras já vem calculado, em `src/scene/studio.json`. Para mudar as luzes, edite `scripts/studio.mjs` e rode `npm run studio`.
 

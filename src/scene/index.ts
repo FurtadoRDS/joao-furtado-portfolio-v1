@@ -34,13 +34,12 @@ export async function createScene(context: WebGL2RenderingContext, initial: Scen
   // O material do cabo e das letras é o que mais demora. A placa de vídeo já começa por ele, enquanto o resto chega.
   void stage.compile(new Mesh(new PlaneGeometry(), materials.cable));
 
+  // As letras em 3D ficam em cima das da página, então a fonte precisa ter chegado.
+  await document.fonts.load('650 80px "Mona Sans Variable"');
+
   const photo = createTexture();
+  const photoReady = loadImage(photo, profile.portrait);
   const screenshots = projects.map(() => createTexture());
-  await Promise.all([
-    loadImage(photo, profile.portrait),
-    // As letras em 3D ficam em cima das da página, então a fonte precisa ter chegado.
-    document.fonts.load('650 80px "Mona Sans Variable"'),
-  ]);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let { usedPorts, contactPort, messagesSent } = initial;
@@ -199,7 +198,7 @@ export async function createScene(context: WebGL2RenderingContext, initial: Scen
 
   // A cena aparece assim que o topo da página fica pronto. O resto termina durante a entrada do cabo.
   update(0);
-  await stage.compile(parts.top);
+  await Promise.all([stage.compile(parts.top), photoReady]);
   draw();
   document.documentElement.classList.add('has-scene');
   frame = requestAnimationFrame(tick);
