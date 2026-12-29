@@ -1,8 +1,8 @@
 import {
-  BoxGeometry, CapsuleGeometry, CatmullRomCurve3, CylinderGeometry, EdgesGeometry, Group,
-  LineSegments, Matrix4, SphereGeometry, TubeGeometry, Vector3,
+  BoxGeometry, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, CylinderGeometry, EdgesGeometry, Group,
+  LineSegments, MathUtils, Matrix4, SphereGeometry, TubeGeometry, Vector3,
 } from 'three';
-import type { Mesh } from 'three';
+import type { Mesh, Object3D } from 'three';
 import { materials, wireMaterials } from './materials';
 import { merge, roundedBox, solid } from './parts';
 
@@ -34,26 +34,32 @@ class CablePath extends CatmullRomCurve3 {
 /** Cabo que cresce: mudar `shown` e chamar `update` mostra só o começo dele, com o conector na ponta. */
 export class Cable {
   readonly group = new Group();
-  readonly length: number;
+  length = 0;
   shown = 0;
 
-  private readonly path: CablePath;
-  private readonly rings: number;
+  private path!: CablePath;
+  private rings = 0;
   private readonly tube: Mesh;
   private readonly tip: Mesh;
   private readonly plug: Group | null;
 
-  constructor(points: Point[], radius: number, withPlug: boolean) {
-    this.path = new CablePath(points, radius);
-    this.length = this.path.getLength();
-    this.rings = Math.ceil(this.length / RING_GAP);
-
-    this.tube = solid(new TubeGeometry(this.path, this.rings, radius, SIDES), materials.cable);
+  constructor(points: Point[], private readonly radius: number, withPlug: boolean) {
+    this.tube = solid(new BufferGeometry(), materials.cable);
     this.tube.frustumCulled = false;
+    this.route(points);
     this.tip = solid(new SphereGeometry(radius * 0.99, 16, 12), materials.cable);
     this.plug = withPlug ? createPlug(radius / 8) : null;
     this.group.add(this.tube, this.tip);
     if (this.plug) this.group.add(this.plug);
+  }
+
+  /** Passa o cabo por outro caminho. */
+  route(points: Point[]) {
+    this.path = new CablePath(points, this.radius);
+    this.length = this.path.getLength();
+    this.rings = Math.ceil(this.length / RING_GAP);
+    this.tube.geometry.dispose();
+    this.tube.geometry = new TubeGeometry(this.path, this.rings, this.radius, SIDES);
   }
 
   /** Até onde o cabo já chegou, medido do topo da página. */
@@ -71,17 +77,21 @@ export class Cable {
   }
 
   update() {
-    const progress = Math.min(Math.max(this.shown / this.length, 0), 1);
+    const progress = MathUtils.clamp(this.shown / this.length, 0, 1);
     this.group.visible = this.shown > 1;
     this.tube.geometry.setDrawRange(0, Math.ceil(progress * this.rings) * SIDES * 6);
-    this.path.getPointAt(progress, this.tip.position);
+    this.place(this.tip, this.shown);
+    if (this.plug) this.place(this.plug, this.shown);
+  }
 
-    if (!this.plug) return;
+  /** Põe uma peça no cabo, virada para onde ele vai, a `distance` do começo. */
+  place(piece: Object3D, distance: number) {
+    const progress = MathUtils.clamp(distance / this.length, 0, 1);
     const forward = this.path.getTangentAt(progress);
     const up = new Vector3(0, 0, 1).projectOnPlane(forward).normalize();
     const side = forward.clone().cross(up);
-    this.plug.position.copy(this.tip.position);
-    this.plug.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(side, forward, up));
+    this.path.getPointAt(progress, piece.position);
+    piece.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(side, forward, up));
   }
 }
 

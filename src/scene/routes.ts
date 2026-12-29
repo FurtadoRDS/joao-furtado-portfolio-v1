@@ -2,6 +2,7 @@ import { MathUtils } from 'three';
 import { PLUG_REACH } from './cable';
 import type { Point } from './cable';
 import type { CableClip } from './cableClip';
+import type { ContactBlock } from './contactBlock';
 import type { Layout, Rect } from './layout';
 import type { Monitor } from './monitor';
 import type { ThreadedLetter } from './title';
@@ -9,11 +10,6 @@ import type { ThreadedLetter } from './title';
 // Por onde o cabo passa. Os pontos saem da posição das peças, então o caminho acompanha a página.
 // Existem dois desenhos: tela larga, com o cabo cruzando de um lado para o outro, e uma coluna,
 // com o cabo dando a volta por fora da tela para não cobrir o texto.
-
-export interface ContactBlock {
-  rect: Rect;
-  socketX: number;
-}
 
 export interface Timeline {
   x: number;
@@ -200,12 +196,17 @@ export function contactRoute(layout: Layout, panel: Rect, timeline: Timeline, co
   const { width, scale: s, unit, depth, compact } = layout;
   const x = panelExit(layout, panel);
   const bottom = panel.y + panel.height;
-  const top = contact.rect.y;
+  const { tipX, bodyX, rect: { y: top } } = contact;
   const { x: timelineX, clips } = timeline;
   const first = clips[0]?.y ?? bottom;
   const throughClips = clips.slice(1).map(({ y }): Point => [timelineX, y, depth.cable]);
 
   if (compact) {
+    const right = width - 26;
+    // Altura em cima das portas, em proporção à grossura do cabo.
+    const above = (distance: number) => top - distance * unit;
+    // Vale 1 com a porta quase embaixo da descida: ali a curva precisa ser mais aberta.
+    const near = 1 - MathUtils.smoothstep((right - bodyX) / unit, 90, 300);
     return [
       [x, bottom - 60, depth.cable],
       [x + 6, bottom + 26, depth.cable],
@@ -218,10 +219,13 @@ export function contactRoute(layout: Layout, panel: Rect, timeline: Timeline, co
       [timelineX, timeline.bottom - 28, depth.cable],
       [timelineX + 34, timeline.bottom + 24, depth.cable],
       [width * 0.6, timeline.bottom + 48, depth.cable],
+      // Desce pela direita do título e corre por cima das portas.
       [width - 34, timeline.bottom + 82, depth.cable],
-      [contact.socketX + 12, top - 120, 26],
-      [contact.socketX, top - 74, depth.block + 20],
-      [contact.socketX, top - PLUG_REACH * unit, depth.block + 12],
+      [right, above(250 + 40 * near), depth.cable],
+      [MathUtils.lerp(right, bodyX, 0.3 - 0.06 * near), above(194 + 44 * near), 20],
+      [MathUtils.lerp(right, bodyX, 0.86 - 0.2 * near), above(174 + 14 * near), 32],
+      [tipX, above(128), depth.block + 20],
+      [tipX, above(PLUG_REACH), depth.block + 12],
     ];
   }
 
@@ -235,12 +239,12 @@ export function contactRoute(layout: Layout, panel: Rect, timeline: Timeline, co
     [timelineX, first + 10, depth.cable],
     ...throughClips,
     [timelineX, timeline.bottom + 10 * s, depth.cable],
-    [timelineX + 60 * s, timeline.bottom + 100 * s, depth.cable],
-    [timelineX + 330 * s, timeline.bottom + 164 * s, depth.cable],
-    [contact.socketX - 90 * s, timeline.bottom + 218 * s, 20],
-    [contact.socketX - 4 * s, top - 200 * s, 60],
-    [contact.socketX, top - 110 * unit, depth.block + 20],
-    [contact.socketX, top - PLUG_REACH * unit, depth.block + 12],
+    [timelineX + 60 * s, timeline.bottom + 84 * s, depth.cable],
+    [MathUtils.lerp(timelineX, bodyX, 0.5), timeline.bottom + 124 * s, depth.cable],
+    [bodyX - 60 * s, timeline.bottom + 150 * s, 20],
+    [(bodyX + tipX) / 2, top - 150 * s, 56],
+    [tipX, top - 106 * unit, depth.block + 20],
+    [tipX, top - PLUG_REACH * unit, depth.block + 12],
   ];
 }
 

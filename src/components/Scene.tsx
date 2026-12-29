@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { SceneControls } from '../scene';
+import type { SceneControls, SceneState } from '../scene';
 
 /** O 3D só entra em aparelho com placa de vídeo. Nos outros, a página fica na versão simples. */
 function supports3D() {
@@ -9,15 +9,15 @@ function supports3D() {
   return context !== null;
 }
 
-export function Scene({ usedPorts }: { usedPorts: boolean[] }) {
+export function Scene({ usedPorts, contactPort, messagesSent }: SceneState) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<SceneControls | null>(null);
-  const latestPorts = useRef(usedPorts);
+  const latest = useRef<SceneState>({ usedPorts, contactPort, messagesSent });
 
   useEffect(() => {
-    latestPorts.current = usedPorts;
-    scene.current?.setUsedPorts(usedPorts);
-  }, [usedPorts]);
+    latest.current = { usedPorts, contactPort, messagesSent };
+    scene.current?.update(latest.current);
+  }, [usedPorts, contactPort, messagesSent]);
 
   useEffect(() => {
     if (!supports3D()) return;
@@ -26,9 +26,9 @@ export function Scene({ usedPorts }: { usedPorts: boolean[] }) {
     async function start() {
       const { createScene } = await import('../scene');
       if (!active || !canvas.current) return;
-      const created = await createScene(canvas.current, latestPorts.current);
+      const created = await createScene(canvas.current, latest.current);
       if (!active) return created.dispose();
-      created.setUsedPorts(latestPorts.current);
+      created.update(latest.current);
       scene.current = created;
     }
     start().catch((error: unknown) => console.warn('A página ficou sem o 3D:', error));
