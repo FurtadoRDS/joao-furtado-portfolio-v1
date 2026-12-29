@@ -196,11 +196,14 @@ export async function createScene(context: WebGL2RenderingContext, initial: Scen
     stage.dispose();
   }
 
-  // A cena aparece assim que o topo da página fica pronto. O resto termina durante a entrada do cabo.
+  // A cena aparece assim que o topo da página fica pronto.
   update(0);
   await Promise.all([stage.compile(parts.top), photoReady]);
   draw();
   document.documentElement.classList.add('has-scene');
+
+  // O cabo entra quando o conector dele também está pronto, e o resto termina enquanto ele anda.
+  await stage.compile(parts.runs[0]!.cable.group);
   frame = requestAnimationFrame(tick);
   void stage.compile(parts.root);
   projects.forEach(({ screenshot }, index) => {
