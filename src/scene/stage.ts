@@ -1,11 +1,11 @@
 import {
-  BasicShadowMap, BoxGeometry, Color, DirectionalLight, MathUtils, Mesh, MeshBasicMaterial,
-  NeutralToneMapping, PerspectiveCamera, PMREMGenerator, Scene, Vector3, WebGLRenderer,
+  BasicShadowMap, DirectionalLight, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, Vector3, WebGLRenderer,
 } from 'three';
-import type { Vector2 } from 'three';
+import type { Object3D, Vector2 } from 'three';
 import { CAMERA_DISTANCE, LIGHT_DIRECTION } from './layout';
 import type { Layout } from './layout';
 import './softShadows';
+import { createStudio } from './studio';
 
 const SHADOW_MAP_SIZE = 2048;
 const LIGHT_AXIS_X = new Vector3(0, 1, 0).cross(LIGHT_DIRECTION).normalize();
@@ -14,6 +14,7 @@ const LIGHT_AXIS_Y = LIGHT_DIRECTION.clone().cross(LIGHT_AXIS_X);
 /** Renderizador, câmera e luz. O canvas anda junto com a rolagem e cobre só a parte visível da página. */
 export class Stage {
   readonly scene = new Scene();
+  readonly canvas: HTMLCanvasElement;
 
   private readonly renderer: WebGLRenderer;
   private readonly camera = new PerspectiveCamera();
@@ -22,8 +23,11 @@ export class Stage {
   private margin = 0;
   private quality = 1;
 
-  constructor(private readonly canvas: HTMLCanvasElement) {
-    this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  constructor(context: WebGL2RenderingContext) {
+    this.canvas = context.canvas as HTMLCanvasElement;
+    this.renderer = new WebGLRenderer({ canvas: this.canvas, context });
+    // Conferir cada material faz a página esperar a placa. No site publicado, eles já foram testados.
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.localClippingEnabled = true;
     this.renderer.shadowMap.enabled = true;
@@ -34,7 +38,7 @@ export class Stage {
     this.sun.shadow.normalBias = 1.2;
     this.sun.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
     this.scene.add(this.sun, this.sun.target);
-    this.scene.environment = createStudio(this.renderer);
+    this.scene.environment = createStudio();
   }
 
   resize(layout: Layout) {
@@ -43,8 +47,8 @@ export class Stage {
     const height = viewportHeight + this.margin * 2;
     this.canvas.style.width = `${width}px`;
     this.canvas.style.height = `${height}px`;
-    this.renderer.setPixelRatio(MathUtils.clamp(window.devicePixelRatio, 1.4, compact ? 2 : 1.75) * this.quality);
-    this.renderer.setSize(width, height, false);
+    const pixelRatio = MathUtils.clamp(window.devicePixelRatio, 1.4, compact ? 2 : 1.75) * this.quality;
+    this.renderer.setDrawingBufferSize(width, height, pixelRatio);
 
     const { shadow } = this.sun;
     const halfWidth = width / 2 + 260;
@@ -55,9 +59,9 @@ export class Stage {
     shadow.radius = (2400 * 0.34) / ((halfWidth * 2) / SHADOW_MAP_SIZE);
   }
 
-  /** Prepara os shaders antes do primeiro desenho, para a página não travar ao abrir. */
-  async compile() {
-    await this.renderer.compileAsync(this.scene, this.camera);
+  /** Prepara os materiais de uma peça antes de desenhar, para a página não travar. */
+  async compile(piece: Object3D) {
+    await this.renderer.compileAsync(piece, this.camera, this.scene);
   }
 
   /** Diminui a resolução em um passo. Devolve false quando já está no mínimo. */
@@ -113,25 +117,4 @@ export class Stage {
       .addScaledVector(LIGHT_DIRECTION, center.dot(LIGHT_DIRECTION));
     this.sun.position.copy(this.sun.target.position).addScaledVector(LIGHT_DIRECTION, 1500);
   }
-}
-
-/** Estúdio com caixas de luz, que aparecem como brilho no cabo e na quina das letras. */
-function createStudio(renderer: WebGLRenderer) {
-  const studio = new Scene();
-  studio.background = new Color('#ffffff').multiplyScalar(0.2);
-  const addLightBox = (intensity: number, position: [number, number, number], size: [number, number, number]) => {
-    const material = new MeshBasicMaterial({ color: new Color(intensity, intensity, intensity) });
-    const box = new Mesh(new BoxGeometry(...size), material);
-    box.position.set(...position);
-    studio.add(box);
-  };
-  addLightBox(20, [-6.5, 8, 6.5], [8, 1.5, 0.6]);
-  addLightBox(4, [9, 2, 5], [1, 9, 5]);
-  addLightBox(1.6, [0, -9, 4], [10, 1, 3]);
-  addLightBox(0.03, [0, 0, 11], [10, 9, 0.5]);
-
-  const generator = new PMREMGenerator(renderer);
-  const { texture } = generator.fromScene(studio, 0.03);
-  generator.dispose();
-  return texture;
 }

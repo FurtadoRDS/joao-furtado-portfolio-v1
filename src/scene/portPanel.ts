@@ -203,6 +203,5 @@ function createPlugs(ports: Port[]) {
   const plugs = new InstancedMesh(merge(pieces), materials.boot, ports.length);
   plugs.castShadow = true;
   plugs.receiveShadow = true;
-  plugs.frustumCulled = false;
   return plugs;
 }
