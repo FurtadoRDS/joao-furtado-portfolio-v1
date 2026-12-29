@@ -1,16 +1,23 @@
 # João Furtado — Portfólio
 
-Meu portfólio pessoal: quem eu sou, o que eu sei, onde trabalho e o que estou construindo.
+Meu portfólio pessoal: quem eu sou, onde trabalho, as ferramentas que uso e o que estou construindo.
 
 **No ar:** [joao-furtado-portfolio-v1.vercel.app](https://joao-furtado-portfolio-v1.vercel.app/) · **LinkedIn:** [joao-guilherme-pereira-furtado](https://www.linkedin.com/in/joao-guilherme-pereira-furtado)
 
+![Topo do site: o título "Do cabo ao código" em letras 3D, com um cabo de rede vermelho passando por dentro delas](public/og-image.jpg)
+
+## A ideia
+
+"Do cabo ao código" é o meu caminho: cuido de rede, racks e câmeras e desenvolvo sistemas para a web. Um cabo de rede em 3D sai do título, liga a tela de cada projeto, mostra em um painel de portas as ferramentas que usei, vira a linha do tempo e termina no contato.
+
 ## O site
 
-- Feito com React, TypeScript e Tailwind CSS, usando Vite.
-- Seções: Sobre, Conhecimentos, Experiência, Projetos e Contato.
-- Carrossel de projetos com setas, contador e navegação por teclado.
-- Acessibilidade: link para pular ao conteúdo, suporte a leitores de tela e respeito à preferência de reduzir movimento.
-- Currículo em PDF para baixar, e e-mail e telefone com botão de copiar.
+- Feito com React, TypeScript, Tailwind CSS e Three.js, usando Vite.
+- Seções: Projetos, Ferramentas, Experiência e formação e Contato.
+- O cabo cresce com a rolagem, e a perspectiva muda com o mouse.
+- O 3D é baixado depois da página e só entra em aparelho com placa de vídeo. Sem ele, o site continua completo.
+- Acessibilidade: link para pular ao conteúdo, navegação por teclado, suporte a leitores de tela e respeito à preferência de reduzir movimento.
+- Currículo em PDF para baixar e e-mail com botão de copiar.
 - Prévia com foto quando o link é compartilhado no WhatsApp ou no LinkedIn.
 
 ## Como rodar
@@ -33,7 +40,17 @@ O `build` já roda a checagem de tipos do TypeScript antes de gerar os arquivos 
 
 ## Onde fica o conteúdo
 
-Todo o texto do site está em `src/content/profile.ts`: perfil, experiência, conhecimentos e projetos. Para adicionar um projeto, incluo um item no array `projects`, e a ordem do array é a ordem do carrossel. As capturas de tela ficam em `public/images/projects/` e usam sempre dados fictícios.
+Os textos do site estão em `src/content/profile.ts`:
+
+- **Projetos:** cada item do array `projects` vira uma tela. A ordem do array é a ordem da página, e o cabo encontra a tela nova sozinho. As capturas ficam em `public/images/projects/`, em 16:9, e usam sempre dados fictícios.
+- **Ferramentas:** cada item de `toolGroups` é uma porta do painel, e `toolUses` diz quais foram usadas em cada projeto.
+- **Experiência e formação:** cada item de `timeline` ganha uma presilha no cabo.
+
+O título fica em `src/components/Hero.tsx`. As letras dele em 3D vêm de `src/scene/letters.json`, que guarda só o contorno das letras usadas. Se o título mudar, é preciso incluir as novas. Enquanto faltar alguma, o site abre sem o 3D.
+
+## Como funciona a cena 3D
+
+A página é HTML comum. A cena procura os elementos marcados com `data-scene`, mede onde eles estão e desenha por cima só o que tem volume. Quando a página muda de tamanho, ela mede tudo de novo. Se nada se mexe, nada é desenhado.
 
 ## Estrutura
 
@@ -43,11 +60,16 @@ public/
   og-image.jpg          imagem da prévia de link
   images/
 src/
-  components/           Projects, Skills, ContactChannels, Icons
+  components/           seções da página e Scene, que decide se o 3D entra
   content/profile.ts    textos e dados do site
-  hooks/useReveal.ts    animação de entrada das seções
+  scene/                cena 3D
+    index.ts            carrega, anima e desenha
+    build.ts            monta as peças a partir da página
+    routes.ts           por onde o cabo passa
+    stage.ts            câmera, luz e renderizador
+    softShadows.ts      sombra que amolece com a distância
   App.tsx
-  styles.css
+  styles.css            cores, fonte e medidas
 ```
 
-As fontes Bebas Neue, DM Sans e IBM Plex Mono são servidas localmente pelos pacotes Fontsource.
+A fonte Mona Sans é servida localmente pelo pacote Fontsource.
